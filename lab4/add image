@@ -1,0 +1,30 @@
+import tkinter as tk
+from PIL import Image, ImageTk
+
+BLUE = "#1e3a8a"
+WHITE = "#ffffff"
+
+window = tk.Tk()
+window.title("Lab 4")
+window.geometry("400x300")
+window.config(bg=BLUE)
+
+# Display your photo
+try:
+    img = Image.open(r"d:\vs python codes\bts.png")
+    img = img.resize((250, 150))         # width x height
+    bts_photo = ImageTk.PhotoImage(img)
+    picture = tk.Label(window, image=bts_photo, bg=BLUE)
+    picture.image = bts_photo            # keep a reference so the image shows
+    picture.pack(pady=5)
+except (FileNotFoundError, OSError):
+    picture = tk.Label(
+        window,
+        text="Add your BTS photo as bts.png",
+        font=("Arial", 11),
+        bg=BLUE,
+        fg=WHITE
+    )
+    picture.pack(pady=8)
+
+window.mainloop()
