@@ -1,0 +1,14 @@
+Graph={
+    'A':['B','C'],
+    'B':['D','E'],
+    'C':['F','G'],
+    'D':[],
+    'E':[],
+    'F':[],
+    'G':[],
+}
+Stack=['A']
+while Stack:
+    node=Stack.pop(0)
+    print(node,end=" ")
+    Stack=Stack + Graph[node][::-1]
