@@ -1,0 +1,9 @@
+#p(c|x)=[p(x|c)*p(c)]/p(x)
+from sklearn.naive_bayes import CategoricalNB
+X=[[1],[1],[0],[1],[0],[1],[0],[0],[0],[1]]
+Y=["spam","spam","spam","spam","spam","not spam","not spam","not spam","not spam","not spam"]
+model=CategoricalNB()
+model.fit(X,Y)
+new_email=[[0]]
+prediction=model.predict(new_email)
+print("prediction",prediction)
