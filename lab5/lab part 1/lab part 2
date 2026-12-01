@@ -1,0 +1,78 @@
+graph={
+    'A':{'B':2,'C':10},# Graph
+g = {
+    'A': {'B': 7, 'C': 12},
+    'B': {'C': 2, 'D': 9},
+    'C': {'E': 10},
+    'D': {'F': 1},
+    'E': {'D': 4, 'F': 5},
+    'F': {}
+}
+
+A = 0
+B = 999
+C = 999
+D = 999
+E = 999
+F = 999
+
+visit= []
+
+#visit.append('A')
+visit.append('A' if A<B and A<C and A<D and A<E and A<F else B)
+if A + g['A']['B'] < B:
+    B = A + g['A']['B']
+
+if A + g['A']['C'] < C:
+    C = A + g['A']['C']
+#visit.append('B')
+visit.append(B if B < C else C)
+
+if B + g['B']['C'] < C:
+    C = B + g['B']['C']
+
+if B + g['B']['D'] < D:
+    D = B + g['B']['D']
+
+#visit.append('C')
+visit.append(C if C < D else D)
+if C + g['C']['E'] < E:
+    E = C + g['C']['E']
+
+#visit.append('D')
+visit.append(D if D < E else E)
+if D + g['D']['F'] < F:
+    F = D + g['D']['F']
+
+#visit.append('E')
+visit.append(F if F < E else E)
+if E + g['E']['D'] < D:
+    D = E + g['E']['D']
+
+if E + g['E']['F'] < F:
+    F = E + g['E']['F']
+
+visit.append('F')
+
+print("Visited:", visit)
+print("Distance of F:", F)
+print("Shortest Path: A -> B -> D -> F")
+    'B':{'C':3},
+    'C':{}
+}
+A=0
+B=999
+C=999
+visited=[]
+visited.append('A')
+if A+graph['A']['B']<B:
+    B=A+graph['A']['B']
+if A+graph['A']['C']<C:
+        C=A+graph['A']['C']
+visited.append('B')
+if B+graph['B']['C']<C:
+    C=B+graph['B']['C']
+visited.append('C')
+print("A=",A)
+print("B=",B)
+print("C=",C)
