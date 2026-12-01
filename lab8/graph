@@ -1,0 +1,22 @@
+graph = {
+    'A': {'B': 4, 'D': 1},
+    'B': {'C': 2},
+    'C': {'E': 3},
+    'D': {'E': 5},
+    'E': {}
+}
+current = 'A'
+goal = 'E'
+path = [current]
+cost = 0
+while current != goal:
+    minimum = 999
+    for node in graph[current]:
+        if graph[current][node] < minimum:
+            minimum = graph[current][node]
+            next_node = node
+    cost += minimum
+    current = next_node
+    path.append(current)
+print("Path:", path)
+print("Total Cost:", cost)
