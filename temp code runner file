@@ -1,0 +1,6 @@
+def minimax(tree):
+    min_value=[min(node) for node in tree]
+    best=max(min_value)
+    return best
+tree=ast.literal_eval(input("enter a list:"))
+print("value",minimax(tree))
