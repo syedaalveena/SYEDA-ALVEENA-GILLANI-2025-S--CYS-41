@@ -1,0 +1,25 @@
+import ast
+#manually get min value
+A1=min([4,7,2])
+A2=min([9,1,6])
+A3=min([3,8,5])
+S=max(A1,A2,A3)
+print(S)
+#automatic min value
+def minimax(tree):
+    min_value=[min(node) for node in tree]
+    best=max(min_value)
+    return best
+tree=[{4,7,2},{9,1,6},{3,8,5}]
+print("value",minimax(tree))
+
+
+def minimax(tree):
+    min_value=[min(node) for node in tree]
+    best=max(min_value)
+    return best
+#ast is used for getting input from user
+tree=ast.literal_eval(input("enter a list:"))
+print("value",minimax(tree))
+#alpha beta pruning
+
