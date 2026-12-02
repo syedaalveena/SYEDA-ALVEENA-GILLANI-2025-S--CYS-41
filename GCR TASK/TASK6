@@ -1,0 +1,224 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "17e80307",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "",
+     "evalue": "",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[1;31mRunning cells with 'Python 3.13.14' requires the ipykernel package.\n",
+      "\u001b[1;31m<a href='command:jupyter.createPythonEnvAndSelectController'>Create a Python Environment</a> with the required packages."
+     ]
+    }
+   ],
+   "source": [
+    "import pandas as pd\n",
+    "import numpy as np\n",
+    "from collections import Counter\n",
+    "from sklearn.model_selection import train_test_split\n",
+    "from sklearn.naive_bayes import MultinomialNB\n",
+    "from sklearn.metrics import accuracy_score, confusion_matrix\n",
+    "import re\n",
+    "\n",
+    "# In Colab, upload emails.csv inside sample_data.\n",
+    "from pathlib import Path\n",
+    "path = 'sample_data/emails.csv' if Path('sample_data/emails.csv').exists() else 'emails.csv'\n",
+    "data = pd.read_csv(path, on_bad_lines='skip')\n",
+    "data.columns = data.columns.str.strip()\n",
+    "word_columns = [col for col in data.columns if col not in ['Email No.', 'Prediction']]\n",
+    "for col in word_columns + ['Prediction']:\n",
+    "    data[col] = pd.to_numeric(data[col], errors='coerce')\n",
+    "data = data.dropna().copy()\n",
+    "data = data[(data[word_columns] >= 0).all(axis=1)]\n",
+    "data = data[data['Prediction'].isin([0, 1])]\n",
+    "print('Rows and columns:', data.shape)\n",
+    "print('First 5 rows:')\n",
+    "print(data.head().iloc[:, :8].to_string(index=False))\n",
+    "print('(Showing first 8 columns here to keep the output readable.)')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "d53f8870",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'data' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[2]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m X = data[word_columns]                 \u001b[38;5;66;03m# 3000 word-count columns\u001b[39;00m\n\u001b[32m      2\u001b[39m Y = data[\u001b[33m'Prediction'\u001b[39m].astype(int)      \u001b[38;5;66;03m# 1 = Spam, 0 = Not Spam\u001b[39;00m\n\u001b[32m      3\u001b[39m print(\u001b[33m'Number of features:'\u001b[39m, len(word_columns))\n\u001b[32m      4\u001b[39m spam_count = (Y == \u001b[32m1\u001b[39m).sum()\n",
+      "\u001b[31mNameError\u001b[39m: name 'data' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "X = data[word_columns]                 # 3000 word-count columns\n",
+    "Y = data['Prediction'].astype(int)      # 1 = Spam, 0 = Not Spam\n",
+    "print('Number of features:', len(word_columns))\n",
+    "spam_count = (Y == 1).sum()\n",
+    "normal_count = (Y == 0).sum()\n",
+    "print('Spam:', spam_count, 'Not Spam:', normal_count)\n",
+    "print('P(Spam):', round(spam_count / len(Y), 4))\n",
+    "print('P(Not Spam):', round(normal_count / len(Y), 4))\n",
+    "\n",
+    "X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.20, random_state=42)\n",
+    "# MultinomialNB works with word counts (0, 1, 2, ...).\n",
+    "model = MultinomialNB()\n",
+    "model.fit(X_train, y_train)\n",
+    "y_pred = model.predict(X_test)\n",
+    "print('Testing emails:', len(X_test))\n",
+    "print('Accuracy: {:.2f}%'.format(accuracy_score(y_test, y_pred) * 100))\n",
+    "print('First 5 actual and predicted labels:')\n",
+    "print(pd.DataFrame({'Actual': y_test.iloc[:5].values, 'Predicted': y_pred[:5]}).to_string(index=False))\n",
+    "cm = confusion_matrix(y_test, y_pred, labels=[0, 1])\n",
+    "print('Confusion matrix [actual rows 0,1; predicted columns 0,1]:')\n",
+    "print(cm)\n",
+    "tn, fp, fn, tp = cm.ravel()\n",
+    "print('TN:', tn, 'FP:', fp, 'FN:', fn, 'TP:', tp)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "86eadc0c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "split_results = []\n",
+    "for size in [0.10, 0.30, 0.40]:\n",
+    "    a, b, c, d = train_test_split(X, Y, test_size=size, random_state=42)\n",
+    "    trial = MultinomialNB()\n",
+    "    trial.fit(a, c)\n",
+    "    predicted = trial.predict(b)\n",
+    "    split_results.append([f'{size:.0%}', len(b), round(accuracy_score(d, predicted)*100, 2)])\n",
+    "split_table = pd.DataFrame(split_results, columns=['Test size', 'Test emails', 'Accuracy %'])\n",
+    "print(split_table.to_string(index=False))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "56d10bd3",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "spam_index = list(model.classes_).index(1)\n",
+    "normal_index = list(model.classes_).index(0)\n",
+    "# Positive difference: word more likely in spam than normal email.\n",
+    "score = model.feature_log_prob_[spam_index] - model.feature_log_prob_[normal_index]\n",
+    "word_scores = pd.Series(score, index=X.columns)\n",
+    "print('Top 10 spam words:')\n",
+    "print(word_scores.nlargest(10).to_string())\n",
+    "print('Top 10 normal words:')\n",
+    "print(word_scores.nsmallest(10).to_string())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "52705425",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "vocabulary = list(X.columns)\n",
+    "known_words = set(vocabulary)\n",
+    "\n",
+    "def check_email(text, show=True):\n",
+    "    words = re.findall(r\"[a-z]+\", text.lower())\n",
+    "    counts = Counter(word for word in words if word in known_words)\n",
+    "    if show:\n",
+    "        print('Known words found:', dict(counts))\n",
+    "    if not counts:\n",
+    "        if show:\n",
+    "            print('Cannot decide: no known words found.')\n",
+    "        return {'known': {}, 'spam_pct': None, 'normal_pct': None, 'result': 'Cannot decide'}\n",
+    "    # The same 3000 columns in the same order as training.\n",
+    "    new_row = pd.DataFrame([[counts.get(word, 0) for word in vocabulary]], columns=vocabulary)\n",
+    "    probabilities = dict(zip(model.classes_, model.predict_proba(new_row)[0]))\n",
+    "    spam_pct = probabilities[1] * 100\n",
+    "    normal_pct = probabilities[0] * 100\n",
+    "    result = 'Spam' if model.predict(new_row)[0] == 1 else 'Not Spam'\n",
+    "    if show:\n",
+    "        print('Not Spam probability: {:.2f}%'.format(normal_pct))\n",
+    "        print('Spam probability: {:.2f}%'.format(spam_pct))\n",
+    "        print('Result:', result)\n",
+    "    return {'known': dict(counts), 'spam_pct': round(spam_pct, 2),\n",
+    "            'normal_pct': round(normal_pct, 2), 'result': result}\n",
+    "\n",
+    "print('Spam checker is ready.')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "f7131abc",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "while True:\n",
+    "    message = input('Enter a word or a complete email (type quit to stop): ')\n",
+    "    if message.strip().lower() == 'quit':\n",
+    "        break\n",
+    "    check_email(message)\n",
+    "    print()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "6bae8229",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "test_inputs = [\n",
+    "    'free',\n",
+    "    'meeting',\n",
+    "    'money',\n",
+    "    'enron',\n",
+    "    'xyzzy',\n",
+    "    'Congratulations you have won a free prize, click here to claim your money now',\n",
+    "    \"Hi team, please find the attached report for tomorrow's meeting\",\n",
+    "    'Congratulations! Claim your free cash reward now by replying to this message.',\n",
+    "    'Hello class, our project meeting is tomorrow. Please bring your notes and report.'\n",
+    "]\n",
+    "results = []\n",
+    "for number, message in enumerate(test_inputs, 1):\n",
+    "    answer = check_email(message, show=False)\n",
+    "    results.append({'#': number, 'Input': message, 'Known words': str(answer['known']),\n",
+    "                    'Spam %': answer['spam_pct'], 'Result': answer['result']})\n",
+    "task_c = pd.DataFrame(results)\n",
+    "print(task_c.to_string(index=False))"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.14"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
