@@ -1,0 +1,766 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "96174e95",
+   "metadata": {},
+   "source": [
+    "# Lab 08: Greedy Algorithms\n",
+    "**Course:** CYS-241L Artificial Intelligence | **Semester:** 4th | **Session:** CYS 2026 Spring\n",
+    "**Teacher:** Hafiz Muhammad Mubashar Imran | **CLO:** CLO1\n",
+    "**Name:** Uswa Fatima | **Roll No:** 2025(S)-CYS-35\n",
+    "\n",
+    "## What is a greedy algorithm?\n",
+    "A greedy algorithm solves a problem by taking the choice that looks best at that moment. It never goes back to change a choice. This makes it simple and fast, but an early choice can spoil the final answer.\n",
+    "\n",
+    "## How Code 1 (Greedy Best-First Search) works\n",
+    "The search keeps a waiting list of cells. Every round it looks at all the cells in the list and takes the one with the smallest Manhattan distance to E (the heuristic h). It marks that cell as visited and adds its new neighbours to the waiting list. A dictionary called `came_from` remembers from which cell each cell was reached. When E is taken from the list, the search stops and walks back from E to S through `came_from` to build the path. If the waiting list becomes empty and E was never reached, there is no path."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "184e1a0c",
+   "metadata": {},
+   "source": [
+    "## Task A: Greedy coin change (greedy works)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "eeb1a169",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.860803Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.860086Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.867886Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.866935Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Amount : 68\n",
+      "Coins  : [25, 25, 10, 5, 1, 1, 1]\n",
+      "Count  : 7\n",
+      "\n",
+      "Amount : 41\n",
+      "Coins  : [25, 10, 5, 1]\n",
+      "Count  : 4\n",
+      "\n",
+      "Amount : 99\n",
+      "Coins  : [25, 25, 25, 10, 10, 1, 1, 1, 1]\n",
+      "Count  : 9\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "def greedy_coins(coins, amount):\n",
+    "    coins = sorted(coins, reverse=True)   # biggest coin first\n",
+    "    taken = []\n",
+    "    left = amount\n",
+    "    for coin in coins:\n",
+    "        while coin <= left:\n",
+    "            taken.append(coin)\n",
+    "            left = left - coin\n",
+    "    return taken\n",
+    "\n",
+    "\n",
+    "def show_change(coins, amount):\n",
+    "    taken = greedy_coins(coins, amount)\n",
+    "    print(\"Amount :\", amount)\n",
+    "    print(\"Coins  :\", taken)\n",
+    "    print(\"Count  :\", len(taken))\n",
+    "    print()\n",
+    "\n",
+    "\n",
+    "shop_coins = [25, 10, 5, 1]\n",
+    "for amount in [68, 41, 99]:\n",
+    "    show_change(shop_coins, amount)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e5759a9c",
+   "metadata": {},
+   "source": [
+    "**Check by hand:**\n",
+    "- 68 = 25 + 25 + 10 + 5 + 1 + 1 + 1 (7 coins)\n",
+    "- 41 = 25 + 10 + 5 + 1 (4 coins)\n",
+    "- 99 = 25 + 25 + 25 + 10 + 10 + 1 + 1 + 1 + 1 (9 coins)\n",
+    "\n",
+    "All three match the program output."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "0355c645",
+   "metadata": {},
+   "source": [
+    "## Task B: Greedy coin change (greedy fails)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "c8afd0a4",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.869814Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.869217Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.875917Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.874990Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Amount : 6\n",
+      "Coins  : [4, 1, 1]\n",
+      "Count  : 3\n",
+      "\n",
+      "Amount : 11\n",
+      "Coins  : [9, 1, 1]\n",
+      "Count  : 3\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "show_change([4, 3, 1], 6)\n",
+    "show_change([9, 6, 5, 1], 11)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "76a1650f",
+   "metadata": {},
+   "source": [
+    "| Coins | Amount | Greedy answer | Best answer | Difference |\n",
+    "|---|---|---|---|---|\n",
+    "| 4, 3, 1 | 6 | 4 + 1 + 1 (3 coins) | 3 + 3 (2 coins) | 1 extra coin |\n",
+    "| 9, 6, 5, 1 | 11 | 9 + 1 + 1 (3 coins) | 6 + 5 (2 coins) | 1 extra coin |\n",
+    "\n",
+    "**Why did greedy make a mistake here?**\n",
+    "Greedy always takes the biggest coin that fits. With 4, 3, 1 it takes the 4 first, and then only 1 + 1 is left, so it needs 3 coins. It never goes back to try 3 + 3. With 9, 6, 5, 1 it takes the 9 first and the same thing happens. With 25, 10, 5, 1 the coins fit well together, so the biggest coin never blocks a better answer. The odd coin sets do not have this property, so the biggest coin can leave an amount that needs more coins."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b3e8fccf",
+   "metadata": {},
+   "source": [
+    "## Task C: Activity selection (the choice rule matters)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "f1137b95",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.877893Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.877385Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.886260Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.885402Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Earliest end time\n",
+      "Chosen events : [('A', 1, 4), ('D', 5, 7), ('H', 8, 11), ('K', 12, 16)]\n",
+      "Count         : 4\n",
+      "\n",
+      "Earliest start time\n",
+      "Chosen events : [('C', 0, 6), ('G', 6, 10), ('K', 12, 16)]\n",
+      "Count         : 3\n",
+      "\n",
+      "Shortest duration\n",
+      "Chosen events : [('B', 3, 5), ('D', 5, 7), ('H', 8, 11), ('K', 12, 16)]\n",
+      "Count         : 4\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "activities = [(\"A\", 1, 4), (\"B\", 3, 5), (\"C\", 0, 6), (\"D\", 5, 7), (\"E\", 3, 9), (\"F\", 5, 9),\n",
+    "              (\"G\", 6, 10), (\"H\", 8, 11), (\"I\", 8, 12), (\"J\", 2, 14), (\"K\", 12, 16)]\n",
+    "\n",
+    "\n",
+    "def pick_events(events, rule):\n",
+    "    # give every event a number according to the rule, then sort by that number\n",
+    "    numbered = []\n",
+    "    for name, start, end in events:\n",
+    "        if rule == \"end\":\n",
+    "            number = end\n",
+    "        elif rule == \"start\":\n",
+    "            number = start\n",
+    "        else:\n",
+    "            number = end - start\n",
+    "        numbered.append((number, name, start, end))\n",
+    "    numbered.sort()\n",
+    "\n",
+    "    chosen = []\n",
+    "    last_end = 0\n",
+    "    for number, name, start, end in numbered:\n",
+    "        if start >= last_end:          # starts at or after the last chosen event ended\n",
+    "            chosen.append((name, start, end))\n",
+    "            last_end = end\n",
+    "    return chosen\n",
+    "\n",
+    "\n",
+    "rules = [(\"end\", \"Earliest end time\"), (\"start\", \"Earliest start time\"), (\"short\", \"Shortest duration\")]\n",
+    "for rule, title in rules:\n",
+    "    chosen = pick_events(activities, rule)\n",
+    "    print(title)\n",
+    "    print(\"Chosen events :\", chosen)\n",
+    "    print(\"Count         :\", len(chosen))\n",
+    "    print()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "9d298bb3",
+   "metadata": {},
+   "source": [
+    "**Which rule gave the most events? Which gave the fewest?**\n",
+    "Earliest end time and shortest duration both gave 4 events (the most). Earliest start time gave only 3 events (the fewest).\n",
+    "\n",
+    "**Why is the earliest end time a good greedy rule?**\n",
+    "The event that ends first leaves the most free time for the events that come after it, so it blocks the fewest other events. Choosing it again and again keeps as much time as possible free. The earliest start rule fails because an early event can be very long (event C runs from 0 to 6 and blocks A, B and D). The shortest duration rule gave 4 here, but it is not always safe: a short event in the middle can block two longer events that fit together, for example (0, 5), (4, 6) and (5, 10)."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b2de2b83",
+   "metadata": {},
+   "source": [
+    "## Task D: Greedy and A* on a map (main task)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "9f4f3d49",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.887701Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.887476Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.892532Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.891741Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "def find(grid, letter):\n",
+    "    for r in range(len(grid)):\n",
+    "        for c in range(len(grid[r])):\n",
+    "            if grid[r][c] == letter:\n",
+    "                return (r, c)\n",
+    "\n",
+    "\n",
+    "def distance(a, b):\n",
+    "    # Manhattan distance: rows apart + columns apart\n",
+    "    return abs(a[0] - b[0]) + abs(a[1] - b[1])\n",
+    "\n",
+    "\n",
+    "def neighbors(grid, cell):\n",
+    "    r, c = cell\n",
+    "    result = []\n",
+    "    for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:   # up, down, left, right\n",
+    "        nr = r + dr\n",
+    "        nc = c + dc\n",
+    "        if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] != \"#\":\n",
+    "            result.append((nr, nc))\n",
+    "    return result\n",
+    "\n",
+    "\n",
+    "def make_path(came_from, goal):\n",
+    "    # walk back from E to S, then turn the list around\n",
+    "    path = []\n",
+    "    cell = goal\n",
+    "    while cell is not None:\n",
+    "        path.append(cell)\n",
+    "        cell = came_from[cell]\n",
+    "    path.reverse()\n",
+    "    return path"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "09f85746",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.893761Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.893631Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.897930Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.897222Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "def greedy(grid):\n",
+    "    start = find(grid, \"S\")\n",
+    "    goal = find(grid, \"E\")\n",
+    "    waiting = [start]\n",
+    "    came_from = {start: None}\n",
+    "    visited = []\n",
+    "\n",
+    "    while len(waiting) > 0:\n",
+    "        # greedy choice: the cell that looks closest to E (smallest h)\n",
+    "        best = waiting[0]\n",
+    "        for cell in waiting:\n",
+    "            if distance(cell, goal) < distance(best, goal):\n",
+    "                best = cell\n",
+    "        waiting.remove(best)\n",
+    "        visited.append(best)\n",
+    "        if best == goal:\n",
+    "            break\n",
+    "        for nxt in neighbors(grid, best):\n",
+    "            if nxt not in came_from:\n",
+    "                came_from[nxt] = best\n",
+    "                waiting.append(nxt)\n",
+    "\n",
+    "    if goal not in came_from:\n",
+    "        return visited, []\n",
+    "    return visited, make_path(came_from, goal)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "c4e78dd8",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.899459Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.899266Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.903860Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.903079Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "def a_star(grid):\n",
+    "    start = find(grid, \"S\")\n",
+    "    goal = find(grid, \"E\")\n",
+    "    waiting = [start]\n",
+    "    came_from = {start: None}\n",
+    "    cost = {start: 0}          # steps taken from S to each cell (g)\n",
+    "    visited = []\n",
+    "\n",
+    "    while len(waiting) > 0:\n",
+    "        # A* choice: smallest g + h\n",
+    "        best = waiting[0]\n",
+    "        for cell in waiting:\n",
+    "            if cost[cell] + distance(cell, goal) < cost[best] + distance(best, goal):\n",
+    "                best = cell\n",
+    "        waiting.remove(best)\n",
+    "        visited.append(best)\n",
+    "        if best == goal:\n",
+    "            break\n",
+    "        for nxt in neighbors(grid, best):\n",
+    "            new_cost = cost[best] + 1\n",
+    "            # take the cell if it is new, or if we found a shorter way to it\n",
+    "            if nxt not in cost or new_cost < cost[nxt]:\n",
+    "                cost[nxt] = new_cost\n",
+    "                came_from[nxt] = best\n",
+    "                if nxt not in waiting:\n",
+    "                    waiting.append(nxt)\n",
+    "\n",
+    "    if goal not in came_from:\n",
+    "        return visited, []\n",
+    "    return visited, make_path(came_from, goal)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "d72e7d1f",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.905175Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.905041Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.909251Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.908448Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "def show(grid, visited, path):\n",
+    "    for r in range(len(grid)):\n",
+    "        line = \"\"\n",
+    "        for c in range(len(grid[r])):\n",
+    "            ch = grid[r][c]\n",
+    "            if ch == \".\":\n",
+    "                if (r, c) in path:\n",
+    "                    ch = \"*\"\n",
+    "                elif (r, c) in visited:\n",
+    "                    ch = \"o\"\n",
+    "            line = line + ch\n",
+    "        print(line)\n",
+    "\n",
+    "\n",
+    "def run(name, grid, search):\n",
+    "    visited, path = search(grid)\n",
+    "    print(name)\n",
+    "    show(grid, visited, path)\n",
+    "    print(\"Visited cells :\", len(visited))\n",
+    "    if len(path) == 0:\n",
+    "        print(\"No path found\")\n",
+    "    else:\n",
+    "        print(\"Path length   :\", len(path) - 1)\n",
+    "    print()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a4128b17",
+   "metadata": {},
+   "source": [
+    "### Test 7: map with no walls (S and E on the same row)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "7cf0c28e",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.911253Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.910675Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.915812Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.915045Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Map:\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      ".S......E.\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "\n",
+      "Greedy\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      ".S******E.\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "Visited cells : 8\n",
+      "Path length   : 7\n",
+      "\n",
+      "A*\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      ".S******E.\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "..........\n",
+      "Visited cells : 8\n",
+      "Path length   : 7\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "open_map = [\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \".S......E.\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "]\n",
+    "\n",
+    "print(\"Map:\")\n",
+    "for row in open_map:\n",
+    "    print(row)\n",
+    "print()\n",
+    "run(\"Greedy\", open_map, greedy)\n",
+    "run(\"A*\", open_map, a_star)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b0292bd6",
+   "metadata": {},
+   "source": [
+    "### Test 8: the lab map from Code 1"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "970b37ef",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.917647Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.916877Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.922545Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.921781Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Map:\n",
+      "..........\n",
+      "...#......\n",
+      "...#......\n",
+      "...#####..\n",
+      ".S.#...#E.\n",
+      "...#...#..\n",
+      ".......##.\n",
+      "..####.##.\n",
+      ".......##.\n",
+      "..........\n",
+      "\n",
+      "Greedy\n",
+      "..........\n",
+      "...#......\n",
+      "..o#......\n",
+      ".oo#####..\n",
+      "oS*#***#E*\n",
+      ".o*#*o*#.*\n",
+      "..***o*##*\n",
+      "..####*##*\n",
+      "......*##*\n",
+      "......****\n",
+      "Visited cells : 31\n",
+      "Path length   : 23\n",
+      "\n",
+      "A*\n",
+      ".o***oooo.\n",
+      "oo*#*oooo.\n",
+      "oo*#*****.\n",
+      "oo*#####*.\n",
+      "oS*#ooo#E.\n",
+      "ooo#ooo#..\n",
+      "ooooooo##.\n",
+      "oo####o##.\n",
+      ".oooooo##.\n",
+      "..........\n",
+      "Visited cells : 57\n",
+      "Path length   : 15\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "lab_map = [\n",
+    "    \"..........\",\n",
+    "    \"...#......\",\n",
+    "    \"...#......\",\n",
+    "    \"...#####..\",\n",
+    "    \".S.#...#E.\",\n",
+    "    \"...#...#..\",\n",
+    "    \".......##.\",\n",
+    "    \"..####.##.\",\n",
+    "    \".......##.\",\n",
+    "    \"..........\",\n",
+    "]\n",
+    "\n",
+    "print(\"Map:\")\n",
+    "for row in lab_map:\n",
+    "    print(row)\n",
+    "print()\n",
+    "run(\"Greedy\", lab_map, greedy)\n",
+    "run(\"A*\", lab_map, a_star)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b8bb78f7",
+   "metadata": {},
+   "source": [
+    "### Test 9: my own map (with walls)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "d785e338",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.924222Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.923668Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.930888Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.929890Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Map:\n",
+      "S.........\n",
+      "..........\n",
+      "..........\n",
+      "...#.#.#..\n",
+      "...#.#.#..\n",
+      "...#.#.#..\n",
+      "...#...#.E\n",
+      "\n",
+      "Greedy\n",
+      "S.........\n",
+      "*.........\n",
+      "*.***.***.\n",
+      "*o*#*#*#*.\n",
+      "*o*#*#*#*.\n",
+      "*o*#*#*#*.\n",
+      "***#***#*E\n",
+      "Visited cells : 35\n",
+      "Path length   : 31\n",
+      "\n",
+      "A*\n",
+      "Sooooooooo\n",
+      "*ooooooooo\n",
+      "*********o\n",
+      "ooo#o#o#*o\n",
+      "ooo#o#o#*o\n",
+      "ooo#o#o#*o\n",
+      "ooo#ooo#*E\n",
+      "Visited cells : 59\n",
+      "Path length   : 15\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "my_map = [\n",
+    "    \"S.........\",\n",
+    "    \"..........\",\n",
+    "    \"..........\",\n",
+    "    \"...#.#.#..\",\n",
+    "    \"...#.#.#..\",\n",
+    "    \"...#.#.#..\",\n",
+    "    \"...#...#.E\",\n",
+    "]\n",
+    "\n",
+    "print(\"Map:\")\n",
+    "for row in my_map:\n",
+    "    print(row)\n",
+    "print()\n",
+    "run(\"Greedy\", my_map, greedy)\n",
+    "run(\"A*\", my_map, a_star)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "994743fd",
+   "metadata": {},
+   "source": [
+    "### Extra test: goal cannot be reached"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "48052c3f",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-11-16T13:39:57.933216Z",
+     "iopub.status.busy": "2026-11-16T13:39:57.932537Z",
+     "iopub.status.idle": "2026-11-16T13:39:57.938144Z",
+     "shell.execute_reply": "2026-11-16T13:39:57.937205Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Map:\n",
+      "S.#.\n",
+      "..#.\n",
+      "..#E\n",
+      "\n",
+      "Greedy\n",
+      "So#.\n",
+      "oo#.\n",
+      "oo#E\n",
+      "Visited cells : 6\n",
+      "No path found\n",
+      "\n",
+      "A*\n",
+      "So#.\n",
+      "oo#.\n",
+      "oo#E\n",
+      "Visited cells : 6\n",
+      "No path found\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "blocked_map = [\n",
+    "    \"S.#.\",\n",
+    "    \"..#.\",\n",
+    "    \"..#E\",\n",
+    "]\n",
+    "\n",
+    "print(\"Map:\")\n",
+    "for row in blocked_map:\n",
+    "    print(row)\n",
+    "print()\n",
+    "run(\"Greedy\", blocked_map, greedy)\n",
+    "run(\"A*\", blocked_map, a_star)"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.3"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
