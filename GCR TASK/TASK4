@@ -1,0 +1,236 @@
+# Lab 04 - BFS and DFS
+# Home Task 1 Incident Response
+
+from collections import deque
+
+# ---------------- Dataset (Appendix C) ----------------
+network = {
+    "N01": ["N02"],
+    "N02": ["N01", "N03", "N04", "N30"],
+    "N03": ["N02", "N04", "N05", "N06", "N07", "N12", "N13"],
+    "N04": ["N02", "N03", "N08", "N09", "N10", "N11", "N14", "N15"],
+    "N05": ["N03"],
+    "N06": ["N03"],
+    "N07": ["N03"],
+    "N08": ["N04", "N09", "N18", "N23"],
+    "N09": ["N04", "N08"],
+    "N10": ["N04", "N11", "N17"],
+    "N11": ["N04", "N10"],
+    "N12": ["N03", "N16", "N17"],
+    "N13": ["N03", "N18", "N19", "N20"],
+    "N14": ["N04", "N21", "N22", "N23"],
+    "N15": ["N04", "N24", "N25", "N26", "N27"],
+    "N16": ["N12"],
+    "N17": ["N10", "N12"],
+    "N18": ["N08", "N13"],
+    "N19": ["N13"],
+    "N20": ["N13"],
+    "N21": ["N14"],
+    "N22": ["N14"],
+    "N23": ["N08", "N14"],
+    "N24": ["N15"],
+    "N25": ["N15"],
+    "N26": ["N15"],
+    "N27": ["N15", "N28", "N29"],
+    "N28": ["N27"],
+    "N29": ["N27"],
+    "N30": ["N02"],
+}
+
+device_names = {
+    "N01": "Internet-Gateway", "N02": "Firewall-Main", "N03": "Core-Switch-1",
+    "N04": "Core-Switch-2", "N05": "Web-Server", "N06": "Mail-Server",
+    "N07": "DNS-Server", "N08": "Database-Server", "N09": "Auth-Server",
+    "N10": "File-Server", "N11": "Backup-Server", "N12": "Switch-HR",
+    "N13": "Switch-Finance", "N14": "Switch-Dev", "N15": "Switch-Lab",
+    "N16": "HR-PC-1", "N17": "HR-PC-2", "N18": "Finance-PC-1",
+    "N19": "Finance-PC-2", "N20": "Finance-Printer", "N21": "Dev-PC-1",
+    "N22": "Dev-PC-2", "N23": "Build-Server", "N24": "Lab-PC-1",
+    "N25": "Lab-PC-2", "N26": "Lab-PC-3", "N27": "WiFi-AP",
+    "N28": "Guest-Laptop-1", "N29": "Guest-Laptop-2", "N30": "IDS-Sensor",
+}
+
+
+# ---------------- Main functions ----------------
+
+def bfs(graph, start, goal=None, ignore=None):
+    """BFS with visited set. Returns order, parent and hops (distance from start).
+    'ignore' is a device we pretend is removed from the network."""
+    visited = {start}
+    queue = deque([start])
+    parent = {start: None}
+    hops = {start: 0}
+    order = []
+
+    while queue:
+        node = queue.popleft()          # take from the front (FIFO)
+        order.append(node)
+        if node == goal:
+            break
+        for n in graph[node]:
+            if n == ignore:             # skip the removed device
+                continue
+            if n not in visited:
+                visited.add(n)
+                parent[n] = node
+                hops[n] = hops[node] + 1
+                queue.append(n)
+    return order, parent, hops
+
+
+def dfs(graph, start, goal=None):
+    """DFS with visited set and a stack. Returns order and parent."""
+    visited = set()
+    stack = [(start, None)]
+    parent = {}
+    order = []
+
+    while stack:
+        node, par = stack.pop()         # take from the end (LIFO)
+        if node in visited:
+            continue
+        visited.add(node)
+        parent[node] = par
+        order.append(node)
+        if node == goal:
+            break
+        for n in reversed(graph[node]):  # reversed so it goes left to right
+            if n not in visited:
+                stack.append((n, node))
+    return order, parent
+
+
+def build_path(parent, goal):
+    """Go back from goal to start using the parent dictionary."""
+    if goal not in parent:
+        return None
+    path = []
+    while goal is not None:
+        path.append(goal)
+        goal = parent[goal]
+    return path[::-1]
+
+
+def show_path(path):
+    """Print a path with device names and number of hops."""
+    names = [device_names[p] for p in path]
+    print("  " + " -> ".join(names))
+    print("  IDs :", " -> ".join(path))
+    print("  Hops:", len(path) - 1)
+
+
+def devices_within(graph, start, max_hours):
+    """All devices infected after max_hours (1 hop = 1 hour)."""
+    order, parent, hops = bfs(graph, start)
+    return [d for d in order if hops[d] <= max_hours]
+
+
+def unreachable_without(graph, start, removed):
+    """Remove one device and see which devices BFS cannot reach."""
+    order, parent, hops = bfs(graph, start, ignore=removed)
+    # the removed device itself is not counted as 'lost'
+    return [d for d in graph if d not in order and d != removed]
+
+
+# =====================================================
+#                    HOME TASK 1
+# =====================================================
+print("=" * 50)
+print("HOME TASK 1")
+print("=" * 50)
+
+# ---------- Part A ----------
+print("\n--- Part A: Spread of infection from N28 ---")
+
+# 1. BFS order
+order, parent, hops = bfs(network, "N28")
+print("\n1. BFS order:")
+print(" ", " ".join(order))
+
+# 2. Level by level table
+print("\n2. Level by level:")
+print("Hop | Count | Devices")
+levels = {}
+for d in order:
+    levels.setdefault(hops[d], []).append(d)
+
+total = 0
+for h in sorted(levels):
+    print(h, "  |", len(levels[h]), "   |", ", ".join(levels[h]))
+    total += len(levels[h])
+print("Total devices =", total)   # should be 30
+
+# 3. devices within 2, 3, 4 hours
+print("\n3. Devices infected after given hours:")
+for h in [2, 3, 4]:
+    result = devices_within(network, "N28", h)
+    print(f"After {h} hours ({len(result)} devices):", ", ".join(result))
+
+# 4. When do N08 and the last device get infected
+print("\n4. Important devices:")
+print("Database-Server (N08) infected at hour:", hops["N08"])
+last_hour = max(hops.values())
+last_devices = [d for d in order if hops[d] == last_hour]
+print("Last device(s) infected at hour", last_hour, ":",
+      ", ".join(d + " (" + device_names[d] + ")" for d in last_devices))
+
+# ---------- Part B ----------
+print("\n--- Part B: Attack path ---")
+
+# 5. shortest paths using BFS
+print("\n5. BFS shortest path N28 -> N08 (Database-Server):")
+_, p, _ = bfs(network, "N28", goal="N08")
+show_path(build_path(p, "N08"))
+
+print("\n   BFS shortest path N28 -> N16 (HR-PC-1):")
+_, p, _ = bfs(network, "N28", goal="N16")
+show_path(build_path(p, "N16"))
+
+# 6. DFS path to N08
+print("\n6. DFS path N28 -> N08:")
+_, dp = dfs(network, "N28", goal="N08")
+dfs_path = build_path(dp, "N08")
+show_path(dfs_path)
+
+_, bp, _ = bfs(network, "N28", goal="N08")
+bfs_path = build_path(bp, "N08")
+print("\n  BFS hops =", len(bfs_path) - 1, "| DFS hops =", len(dfs_path) - 1)
+print("  The attacker is fastest on the BFS path because it has fewer hops.")
+print("  DFS does not guarantee the shortest path because it goes deep into")
+print("  one branch first and returns the first path it finds, not the best.")
+
+# ---------- Part C ----------
+print("\n--- Part C: Defence planning ---")
+
+# 7. farthest devices from gateway
+order_g, parent_g, hops_g = bfs(network, "N01")
+far = max(hops_g.values())
+far_devices = [d for d in order_g if hops_g[d] == far]
+print("\n7. Farthest devices from Internet-Gateway (N01):", far, "hops")
+for d in far_devices:
+    print("  ", d, device_names[d])
+
+# 8. single point of failure
+print("\n8. Single point of failure (BFS from N01):")
+for r in ["N04", "N03", "N02"]:
+    lost = unreachable_without(network, "N01", r)
+    print(f"\n  Remove {r} ({device_names[r]}) -> {len(lost)} devices unreachable")
+    if lost:
+        print("  ", ", ".join(lost))
+
+print("\n  Most critical device: Firewall-Main (N02).")
+print("  The gateway N01 only connects to N02, so if N02 is removed every")
+print("  other device is cut off from the gateway. N03 and N04 are backups")
+print("  for each other, so removing only one of them does not break the network.")
+
+# 9. which device to isolate
+print("\n9. Which device to isolate?")
+print("  The infection starts at N28 and must go N28 -> N27 -> N15 -> N04 ...")
+print("  Every path from the guest devices to the rest of the network goes")
+print("  through WiFi-AP (N27), then Switch-Lab (N15).")
+print("  Let's check by isolating N27 and N15:")
+for r in ["N27", "N15"]:
+    spread = bfs(network, "N28", ignore=r)[0]
+    print(f"  Isolate {r} ({device_names[r]}): infection reaches {len(spread)} devices")
+print("  Isolating WiFi-AP (N27) stops the spread at once, only N28 stays infected.")
+print("  So N27 is my choice (it is the first hop and the only exit of N28).")
