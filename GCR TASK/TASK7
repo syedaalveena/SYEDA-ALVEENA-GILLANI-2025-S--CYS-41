@@ -1,0 +1,136 @@
+import ast
+
+
+def is_number(x):
+    # bool is a subclass of int in Python, so exclude it on purpose
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def validate(tree):
+    """Return an error message, or None if the tree is valid."""
+    if not isinstance(tree, list):
+        return "Input must be a list in list, e.g. [[3, 12, 8], [2, 4, 6]]."
+    if len(tree) == 0:
+        return "The outer list is empty. Give at least one branch."
+    for i, node in enumerate(tree, start=1):
+        if not isinstance(node, list):
+            return f"Branch {i} is not a list."
+        if len(node) == 0:
+            return f"Branch {i} is an empty list. Every branch needs at least one leaf."
+        for value in node:
+            if not is_number(value):
+                return f"Branch {i} contains a non-number: {value!r}."
+    return None
+
+
+def read_tree():
+    """Ask until the user gives a valid tree. Returns None when the user types quit."""
+    while True:
+        text = input("\nEnter list in list (type quit to stop): ").strip()
+        if text.lower() == "quit":
+            return None
+        try:
+            tree = ast.literal_eval(text)
+        except (ValueError, SyntaxError, MemoryError, RecursionError):
+            print("Error: could not read that as a list. Check brackets and commas.")
+            continue
+        error = validate(tree)
+        if error:
+            print("Error:", error)
+            continue
+        return tree
+
+def minimax(tree):
+    """Return (list of MIN values, best value for MAX)."""
+    min_values = [min(node) for node in tree]
+    best = max(min_values)
+    return min_values, best
+
+
+def best_branch(values):
+    """1-based index of the largest value. index() returns the first one on a tie."""
+    return values.index(max(values)) + 1
+
+
+def show_minimax(tree):
+    """Task A: run Minimax and print every step in order. Returns (best, move)."""
+    min_values, best = minimax(tree)
+    move = best_branch(min_values)
+    total = sum(len(node) for node in tree)
+    for i, v in enumerate(min_values, start=1):
+        print(f"MIN value of Branch {i}: {v}")
+    print(f"Best value for MAX: {best}")
+    print(f"MAX should choose Branch {move}")
+    print(f"Leaves checked by Minimax: {total}")
+    return best, move
+
+def alpha_beta(tree):
+    """Return (best value, leaves checked, pruned leaves, alpha after each branch, best branch).
+
+    pruned leaves is a list of (branch number, value).
+    """
+    alpha = float("-inf")          # best value for MAX so far
+    checked = 0                    # leaves we really looked at
+    pruned = []
+    alpha_trace = []
+    best_move = 1
+
+    for b, node in enumerate(tree, start=1):
+        beta = float("inf")        # reset for every MIN node
+        for j, value in enumerate(node):
+            checked += 1
+            if value < beta:
+                beta = value
+            if beta <= alpha:      # pruning rule
+                for skipped in node[j + 1:]:
+                    pruned.append((b, skipped))
+                break
+        if beta > alpha:           # update alpha only after the node is finished
+            alpha = beta
+            best_move = b
+        alpha_trace.append(alpha)
+
+    return alpha, checked, pruned, alpha_trace, best_move
+
+
+def solve(tree):
+    """Run Task A and Task B on one tree and print the comparison."""
+    total = sum(len(node) for node in tree)
+
+    # Task A
+    mm_best, mm_move = show_minimax(tree)
+    print()
+
+    # Task B
+    ab_best, ab_checked, pruned, trace, ab_move = alpha_beta(tree)
+    for i, a in enumerate(trace, start=1):
+        print(f"Alpha after Branch {i}: {a}")
+    print()
+
+    saved = (total - ab_checked) / total * 100
+    pruned_text = ", ".join(f"Branch {b} leaf {v}" for b, v in pruned) if pruned else "none"
+
+    print(f"Minimax answer              : {mm_best}")
+    print(f"Alpha-Beta answer           : {ab_best}")
+    print(f"Leaves checked (Minimax)    : {total}")
+    print(f"Leaves checked (Alpha-Beta) : {ab_checked} ({saved:.1f} % saved)")
+    print(f"Pruned leaves               : {pruned_text}")
+    print(f"Best move for MAX           : Branch {mm_move}")
+    if mm_best == ab_best and mm_move == ab_move:
+        print("Result                      : Both methods agree")
+    else:
+        print("Result                      : METHODS DISAGREE - there is a bug!")
+
+
+def main():
+    print("Minimax and Alpha-Beta Pruning (two-level trees)")
+    while True:
+        tree = read_tree()
+        if tree is None:
+            print("Goodbye.")
+            break
+        solve(tree)
+
+
+if __name__ == "__main__":
+    main()
