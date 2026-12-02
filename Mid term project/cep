@@ -1,0 +1,430 @@
+import math
+import random
+import tkinter as tk
+from tkinter import messagebox
+
+# Game marks
+EMPTY = " "
+HUMAN = "X"
+AI = "O"
+
+# Colors
+BLUE = "#102A43"
+CYAN = "#22D3EE"%PDF-1.4
+%���� ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 5 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+6 0 obj
+<<
+/Contents 11 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/PageMode /UseNone /Pages 9 0 R /Type /Catalog
+>>
+endobj
+8 0 obj
+<<
+/Author (SYEDA ALVEENA GILLANI) /CreationDate (D:20261109212019+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261109212019+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (Tic-Tac-Toe Game-Playing AI - Report) /Trapped /False
+>>
+endobj
+9 0 obj
+<<
+/Count 2 /Kids [ 4 0 R 6 0 R ] /Type /Pages
+>>
+endobj
+10 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2216
+>>
+stream
+Gatm<D0+Gi')q<+Z!VAuhcVMH2c9D5,eBL-^,1i"2P'@SLkJ17,bYiI(#?(.>sP269/8Z$N(5cp/?mGaq[,.KnV>fT=U";<%R9r^!=N;L";Z7pbjSsu^\[PZm3RtG$^2]`8K<(nRS7]?Y53=L=^BteX?/4hH%kDb^f!3HYbs3?ng74qi;,Qkd9L;D3QI0nn:=YMr2Ja==g-cWmMb4p@K'%>+)aG)^YmEU87=7Z.<:Ns6tT/P/Yp2V=Mi]3dQ:I29CWI'oh*e%1kb!iUDB])i,SC,p?D)c5)Zg`bQ6\M$'u5.Bnu3E3X^9MS-!>#i(YP7:P8ggq6e5L(;o>\')BP!4.&'\LHfD>DrLEh\(U-./UY(?^VBa",PgQiM^B^uoOWhMiqY,DK_S]8-%&[i-j)\i+%Hj&fAh()4H(M.!-iVVAUs"FLV^o%rIbU\I&Al^5/ZAsA)pO"P*^,h)c;oA-0e0#A0B_O@eYr8]t!8V]8S`f+P!*/8WX@DqHg7K@k(?F;qr);)^Cf#=PpotZT6h468bL(D1,u^0o,"$[`)MQ#]7#H"FS-M@]iT(-8SQMXl>8-icI/`_o]7':9:I@+Z6>?oi5N,n<$)QhQ/D*?sAFVi'O]JGR\Gi4t*l!ZIT6L`U+\E)OEhdL7a1Z:%#j1ki`rXpO0ju3E58sTj]AhD6,.ViRWL%h\"58i=uCI2UWF>K<4%\c4m3l.np&W4+@/SC[rB]=;Na1W8#HU='LWm&&6sa??[;G)O24gri`D7`P2F,<sh_V.PM4867FKO)XZI._lUnrXIo6*i5&XW$%@O4_i:<ufa*R7a^=4L.]*<:"*VN<_YK"teHWoP#>T0oP?UZOWb$F4>_l"!0]Q;ET4uK8)u045<.d:)RbOnZe_9B`4Ek,R0^nO6%%MWB/Hi'CM<5L04:-+^e8L*/ABBbc+GqkjOuPMa_:n9\]7YNem]jY204fSP,EZ:f%AoGkOl+(*'95Ct3^kX@_X+r)"FL+nQmB_h_0OuL7d+@<N[H_e7c=?+,N3;9`fY4&!+Y#B@2c&;'i"s@*!oCF?lTKN4^mpG:\aaspYP'D='c6gX."d<eFQ$YjV:HV093o2Fg"D^YTeOGd6DsE583IA]l7?nHQfN`A\*)f:k6:!6"&+WlJ=OpOEiBg:0IIAX=FT^%$O*Vgm@ft6;Bp.KsWRaG!/BB3H85]>TGfRKgTbu_nIG*D0'eP<`i+63BV/F*6/_ZjegtUVReYu?eTf[>WsCpIlF%8bPDpG.2j?p/T&baeB'2s4Ad>#[=(iYW5bFu3!u?V>CD/&.oYQ,Wpqfo>k4/[H)\'W%9aE?U[Mg>qhB%8o0%dp?!SZ+<4oK.enUoL*>DVs\#Ol\fLbqq^s\JN7%KqN]VMterY!K$`fTj\gY&o"A5>/efM8^uT/;Y)h:<Y695E.ZB`NF44W""2:aZ`9RLF)g6/YI!)[r_Td`^#W^<C"II[!GJ"-bk1fsT73iWT[T)m_j!\e,6oBj%s^2Q\nQ?*tFTgG@)IU=&Zf$-<Ae!p?Pc"4&Og92qbrN"\:qXb<BSY;>PBDbaR506Z>Bl*:OS66BW:4Pqp.\A_0jDAW-@q+gs#UPf9_JqF[4dEOM2AiE-_\C9Q>5\lo:pABP<RUV+'1`CQT+otK:ohoYG@H?d>i"F>5P2_V"Col>&LqYH%28aDNKYaLXE8u-]'W2b2hhrN1d1C&*d*lOj:ZZanf+j"!M[Z`!R5RD6Ci8VRYDXooln&-WK@Z>M]Ok"4D/&Qao/GCVi(]m"fg@'Kc(BZ4.9][:3HBp0>bls=[?UGnP\O"Pn_jG"52,l@')ga,-?J7aH_KQ$L3^[X0ilJo[b1"Z-/E7:#M$0Qe`rcdemlA"_1-.*Y#I%-]W'!`fQeHr'opo@B\>O:/3-GTjj$jk%+Z'/@$iAYqh%]u>QYNfn3"2Y"4Wd<_+m5THKW)U4.kbEbr@Q$V5dc+7/fF)enSaG):\K=Q5d,F+`'s>&L1SMj^Q=jV6LNa@NaY&/9`rOj4[nl^#BC=fPof!JUq'(mkggYHbd5Nj0umElqn^Z=.:39Q6^2gLofbU?*l6E[!U+5YOrZhElS7;Oa2rNoEnN'+8.(J[)p'_S!#I6h,BuOg0$TUEj`aq["(#&=+Lm(@7D&I>NjSVZpq[.>p2*87]O[eEMn!8%-,*THer>L;%^,6(nb*t(K[UWeQVsu`m.J2UTcW$&'k9nec,YV14lt~>endstream
+endobj
+11 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1697
+>>
+stream
+GatU4=`<%S&:XAWR$S!)7942%GMeQ?>BI,e/d'j`!WaOp[Shs(Fk"[Nh]XGld`/Qq#"B)K:3+&d%Yqh>5=GNHEe)=:r:q-06=I,#i]/&2rdjCSm)P&AS3c5G!Mp>3`$'+3UDQnlRTce*W.;69I9>R/Nrj=/^.;s"o,Us&Z@XT-ne.<l_EBR<X=E,DiY`NH.slL83F\3KUGaPU7WB)0)\'1%`J2:=OR%M[:t24m$GQk>6:]CX\ro(SdY)2b$g]cV5[$HVZ(`u`DMqIn7RktZ[]Ua:CO"j,gc9_bcQ87$F&?g#ElsYZ?F-.(.la=kYIc>9R4W^CN,P0'mA@Mfcum5$4H.)aI4%"#.f'kAq@r/Z5Q[e@WKVGud>K%&kYQd!/AK87Y?fIo]tgsUY+^t#1^6YccZ>g?Zo<"'CWhp!0/7trp+quQTICc_:-djlg6=nsn7fG,'DS_KXoAC"@2o<=#KT*3T"Irs`oBa%n!%SH48t?8l[2pM^lr<J&m1tCUs13VHfGBVKCP!P24G<;V:>c(pAo>kB3AGpcFEFa!]mCnpm.2_Aab-ZC],`PaJ1r_96JP*<if(>Kj[c_1INT5,p9Y4]$8k80;.AD-E\i?D1lG_eCt[Y=Tr[E@(b^q#&,pT_e8cYlZ`^>Il>hE>mt#_DN0k$_TM=<Y9YA4.8/Oj=!R";ZRr9FUG33YpA,N*ki5BYp/ebn0jrtNg)+iX^e+^L&m,ss6nOPs2WNF"[#q@H=Ba7oc(L01$.+!V+9/3)1tWC,efnht-"Q=;0!UJY&VR"K.'Qsu*FDQ,Olatd`/pg=Kcp+%[lje_fFFS23,Tr:#2%j>Tl19?V-1g)kM8DjF=bH5A%B#%VMj74"lTI)Jdis37=qYX8O0LZY&N;^IR*p'J.PO-rVebf]_Dq$p]MP5OquJ.kKB)i]SD,=XEDgKUVUu#kWm,$F7V;XA?gi@V8[.fYZ.d`i'1OqRSXmca_0P)KjXs)ll(PHm8aQHWWj%e%U*E0j3tVLfRu07EiY"UVbAGp%6-h9*L^+m@hUq,466ebJV(k;g<TaQrl1Sn7e?T!R1mDS-<.oGe`PrNH(bn*?F.r85uZqeb.RK9]Z5<U):CpPgSNkD:Ea^Z9!)8(L:HQ==gq?sqGb/b;o>P(eB:#"o6W=-1c-+.-s&%/Msa>r)]@9WNcrh3T[DP&`TUtN>n5I4-K'cV>oYil#)4.)E0t2VV.6bo53k0dFm9HeD@U`W<?ZFS'$W]*rTF[0o8^Etik*G-4VqA_g<<qKXCE[KgMOc.ZH-1&mtt=MYb@PB1rCm]?`L6JZhrI@rG"PX.35=Wd-*fkLFNFE0-21k"7J@as$0!j?aIsuQKMjh-"I1hCjR!D:E0,dP7*:[pJ(;I9Z^bmgemq8?!iZIkkTO<\tS"tUK_)*Yq5d(?6a,g?e&gq^YFMGdrV5<LJB4-V#3\sn>90k#JCl+(CUe*SMIdUF!d>bqH?ciX6spk>23RijNIP8lr:560%G5?*BNp]^$Jh#L@G4@F^XR?*)SPWGVg<?nCT]ZE8X?G,cf*fMU>+lWYUQGEPoU)Y(gT7\JbP-.BA!W!N0^qX,FIF5O,W6lMo95`K.:)eWflN.ajjc3nM]k&u<TT$q*2'.uf%4\on.F0QI(Qp6mHj?`LiT)$1Yq&m5p9#H4,MV6U0(gC8`cRU4g$"%Gu(*X0^B$tfM?6qj+,~>endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000535 00000 n 
+0000000640 00000 n 
+0000000844 00000 n 
+0000000912 00000 n 
+0000001223 00000 n 
+0000001288 00000 n 
+0000003596 00000 n 
+trailer
+<<
+/ID 
+[<2f0e3f57fb758fb690e9e0be9b286f4a><2f0e3f57fb758fb690e9e0be9b286f4a>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 8 0 R
+/Root 7 0 R
+/Size 12
+>>
+startxref
+5385
+%%EOF
+
+YELLOW = "#FDE047"
+WHITE = "#FFFFFF"
+RED = "#FCA5A5"
+
+# All possible winning lines
+WIN_LINES = [
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),  # Rows
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),  # Columns
+    (0, 4, 8), (2, 4, 6)              # Diagonals
+]
+
+
+def get_result(board):
+    """Return X, O, Draw, or None if the game is still in progress."""
+    for a, b, c in WIN_LINES:
+        if board[a] != EMPTY and board[a] == board[b] == board[c]:
+            return board[a]
+
+    if EMPTY not in board:
+        return "Draw"
+
+    return None
+
+
+def get_legal_moves(board):
+    """Return the empty cell numbers."""
+    return [i for i in range(9) if board[i] == EMPTY]
+
+
+def minimax(board, ai_turn):
+    """Look ahead at possible moves and return the best score."""
+    result = get_result(board)
+
+    if result == AI:
+        return 1
+    if result == HUMAN:
+        return -1
+    if result == "Draw":
+        return 0
+
+    if ai_turn:
+        best_score = -math.inf
+
+        for move in get_legal_moves(board):
+            board[move] = AI
+            score = minimax(board, False)
+            board[move] = EMPTY
+            best_score = max(best_score, score)
+
+        return best_score
+
+    else:
+        best_score = math.inf
+
+        for move in get_legal_moves(board):
+            board[move] = HUMAN
+            score = minimax(board, True)
+            board[move] = EMPTY
+            best_score = min(best_score, score)
+
+        return best_score
+
+
+def choose_ai_move(board):
+    """Choose the empty cell with the best Minimax score."""
+    best_move = None
+    best_score = -math.inf
+
+    for move in get_legal_moves(board):
+        board[move] = AI
+        score = minimax(board, False)
+        board[move] = EMPTY
+
+        if score > best_score:
+            best_score = score
+            best_move = move
+
+    return best_move
+
+
+# ---------------------------------------------------------------
+# Test cases required by the assignment (output = your evidence)
+# ---------------------------------------------------------------
+def run_tests():
+    print("Running test cases...\n")
+
+    # Test 1: empty board at the start
+    b = [EMPTY] * 9
+    assert get_legal_moves(b) == list(range(9))
+    assert get_result(b) is None
+    print("Test 1 PASS: empty board - 9 legal moves, game not over")
+
+    # Test 2: occupied cell is not a legal move
+    b = [EMPTY] * 9
+    b[4] = HUMAN
+    assert 4 not in get_legal_moves(b)
+    print("Test 2 PASS: occupied cell 4 is rejected (not in legal moves)")
+
+    # Test 3: three in a row
+    b = [HUMAN, HUMAN, HUMAN,
+         AI, AI, EMPTY,
+         EMPTY, EMPTY, EMPTY]
+    assert get_result(b) == HUMAN
+    print("Test 3 PASS: X completes three in a row - X wins")
+
+    # Test 4: draw (all cells filled, no winner)
+    b = [HUMAN, AI, HUMAN,
+         HUMAN, AI, AI,
+         AI, HUMAN, HUMAN]
+    assert get_result(b) == "Draw"
+    print("Test 4 PASS: board full with no winner - Draw")
+
+    # Test 5: AI has an immediate winning move
+    b = [AI, AI, EMPTY,
+         HUMAN, HUMAN, EMPTY,
+         EMPTY, EMPTY, EMPTY]
+    assert choose_ai_move(b) == 2
+    print("Test 5 PASS: AI takes the winning move at cell 2")
+
+    # Test 6: opponent has an immediate winning threat, AI blocks
+    b = [HUMAN, HUMAN, EMPTY,
+         EMPTY, AI, EMPTY,
+         EMPTY, EMPTY, EMPTY]
+    assert choose_ai_move(b) == 2
+    print("Test 6 PASS: AI blocks the human threat at cell 2")
+
+    print("\nAll 6 tests passed.\n")
+
+
+# The current game state
+board = [EMPTY] * 9
+game_over = False
+ai_job = None
+easy_mode = False
+
+
+def show_board():
+    """Update the buttons to match the board."""
+    for i in range(9):
+        mark = board[i]
+
+        if mark == HUMAN:
+            buttons[i].config(text="X", fg=YELLOW)
+        elif mark == AI:
+            buttons[i].config(text="O", fg=BLUE)
+        else:
+            buttons[i].config(text="", fg=BLUE)
+
+
+def finish_if_needed():
+    """Check for a win or draw and show the result."""
+    global game_over
+
+    result = get_result(board)
+
+    if result is None:
+        return False
+
+    game_over = True
+    show_board()
+
+    if result == HUMAN:
+        message = "You win!"
+    elif result == AI:
+        message = "AI Busted you Dude!"
+    else:
+        message = "BOOM. It's a draw!"
+
+    status.config(text=message, fg=WHITE)
+    messagebox.showinfo("Game Over", message)
+    return True
+
+
+def ai_move():
+    """Make the AI's move after the human plays."""
+    global ai_job
+    ai_job = None
+
+    if game_over:
+        return
+
+    # Easy mode: 40% of the time the AI plays a random legal move
+    if easy_mode and random.random() < 0.4:
+        move = random.choice(get_legal_moves(board))
+    else:
+        move = choose_ai_move(board)
+
+    if move is not None:
+        board[move] = AI
+
+    show_board()
+
+    if not finish_if_needed():
+        status.config(text="Your turn — you are X", fg=WHITE)
+
+
+def human_move(cell_number):
+    """Place the human's mark, then let the AI respond."""
+    global ai_job
+
+    if game_over:
+        status.config(text="Game over — press New Game", fg=RED)
+        return
+
+    if ai_job is not None:
+        status.config(text="AI is thinking... please wait", fg=RED)
+        return
+
+    if board[cell_number] != EMPTY:
+        status.config(text="That cell is taken! Choose an empty cell.", fg=RED)
+        return
+
+    board[cell_number] = HUMAN
+    show_board()
+
+    if not finish_if_needed():
+        status.config(text="AI is thinking...", fg=WHITE)
+        ai_job = window.after(350, ai_move)
+
+
+def new_game():
+    """Clear the board and start a new game."""
+    global board, game_over, ai_job
+
+    if ai_job is not None:
+        window.after_cancel(ai_job)
+        ai_job = None
+
+    board = [EMPTY] * 9
+    game_over = False
+    status.config(text="Your turn — you are X", fg=WHITE)
+    show_board()
+
+
+def toggle_mode():
+    """Switch between unbeatable (Hard) and beatable (Easy) AI."""
+    global easy_mode
+    easy_mode = not easy_mode
+    mode_button.config(text="Mode: Easy" if easy_mode else "Mode: Hard (unbeatable)")
+    new_game()
+
+
+# Run the tests first (check the terminal for the output log)
+run_tests()
+
+# Create the window
+window = tk.Tk()
+window.title("Tic-Tac-Toe")
+window.configure(bg=BLUE)
+window.resizable(False, False)
+
+title = tk.Label(
+    window,
+    text="TIC-TAC-TOE",
+    font=("Arial", 25, "bold"),
+    bg=BLUE,
+    fg=YELLOW
+)
+title.pack(pady=(18, 4))
+
+status = tk.Label(
+    window,
+    text="Your turn — you are X",
+    font=("Arial", 13),
+    bg=BLUE,
+    fg=WHITE
+)
+status.pack(pady=5)
+
+# Create the 3 x 3 board
+board_frame = tk.Frame(window, bg=BLUE)
+board_frame.pack(padx=18, pady=12)
+
+buttons = []
+
+for i in range(9):
+    button = tk.Button(
+        board_frame,
+        text="",
+        font=("Arial", 30, "bold"),
+        width=4,
+        height=2,
+        bg=CYAN,
+        activebackground=YELLOW,
+        relief="flat",
+        command=lambda cell=i: human_move(cell)
+    )
+    button.grid(row=i // 3, column=i % 3, padx=5, pady=5)
+    buttons.append(button)
+
+restart_button = tk.Button(
+    window,
+    text="New Game",
+    font=("Arial", 12, "bold"),
+    bg=YELLOW,
+    fg=BLUE,
+    activebackground=WHITE,
+    relief="flat",
+    padx=18,
+    pady=8,
+    command=new_game
+)
+restart_button.pack(pady=(4, 6))
+
+mode_button = tk.Button(
+    window,
+    text="Mode: Hard (unbeatable)",
+    font=("Arial", 10),
+    bg=BLUE,
+    fg=WHITE,
+    activebackground=BLUE,
+    activeforeground=YELLOW,
+    relief="flat",
+    command=toggle_mode
+)
+mode_button.pack(pady=(0, 14))
+
+window.mainloop()
